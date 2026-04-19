@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tipos de Poder — French & Raven</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #F5F2EC;
+    --bg2: #EDE8DF;
+    --surface: #FDFBF7;
+    --ink: #1A1714;
+    --ink2: #5C5650;
+    --ink3: #9C958D;
+    --accent: #C4470A;
+    --accent2: #E8A87C;
+    --border: rgba(26,23,20,0.12);
+    --coercitivo: #C4470A;
+    --recompensa: #2E7D5E;
+    --legitimo: #2B5B9C;
+    --experto: #8B4FC4;
+    --referente: #B8860B;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 48px 40px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    border: 1px solid rgba(245,242,236,0.08);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 30%;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    border: 1px solid rgba(245,242,236,0.06);
+  }
+  .header-badge {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    border: 1px solid rgba(232,168,124,0.4);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 5vw, 46px);
+    line-height: 1.1;
+    font-weight: 400;
+    max-width: 540px;
+    margin-bottom: 16px;
+  }
+  .header h1 em { font-style: italic; color: var(--accent2); }
+  .header p {
+    color: rgba(245,242,236,0.65);
+    font-size: 14px;
+    max-width: 460px;
+    font-weight: 300;
+  }
+  .header-meta {
+    display: flex; gap: 24px; margin-top: 28px;
+    font-size: 12px; color: rgba(245,242,236,0.45);
+    border-top: 1px solid rgba(245,242,236,0.1);
+    padding-top: 20px;
+  }
+  .header-meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* PROGRESS */
+  .progress-wrap {
+    background: var(--ink);
+    padding: 0 40px 24px;
+  }
+  .progress-bar-outer {
+    height: 2px; background: rgba(245,242,236,0.1); border-radius: 1px; overflow: hidden;
+  }
+  .progress-bar-inner {
+    height: 100%; background: var(--accent2); border-radius: 1px;
+    width: 0%; transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 11px; color: rgba(245,242,236,0.4);
+    display: flex; justify-content: space-between;
+    margin-bottom: 8px; letter-spacing: 0.06em;
+  }
+
+  /* INSTRUCTIONS */
+  .instructions {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin: 32px 32px 0;
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .instructions-icon {
+    width: 32px; height: 32px; flex-shrink: 0;
+    background: var(--bg2); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .instructions p { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+  .instructions strong { color: var(--ink); font-weight: 500; }
+
+  /* SCALE LEGEND */
+  .scale-legend {
+    display: flex; gap: 6px; margin: 16px 32px 0;
+    flex-wrap: wrap;
+  }
+  .scale-pill {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 2px; padding: 4px 10px;
+    font-size: 11px; color: var(--ink2);
+  }
+  .scale-num { font-weight: 500; color: var(--ink); }
+
+  /* SECTIONS */
+  .section {
+    margin: 28px 32px 0;
+    opacity: 0; animation: fadeUp 0.4s ease forwards;
+  }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 14px;
+  }
+  .section-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px; font-weight: 400;
+  }
+  .section-desc {
+    font-size: 12px; color: var(--ink3); margin-left: auto;
+    font-style: italic;
+  }
+
+  /* QUESTION CARDS */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .question-card:hover { border-color: rgba(26,23,20,0.22); }
+  .question-card.answered { border-left: 2px solid var(--section-color, var(--accent)); }
+  .q-text {
+    font-size: 14px; color: var(--ink); margin-bottom: 14px; line-height: 1.55;
+  }
+  .q-num { font-weight: 500; color: var(--ink3); margin-right: 8px; font-size: 12px; }
+  .likert {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .likert input[type="radio"] { display: none; }
+  .likert label {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--border);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    color: var(--ink2); background: var(--bg);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .likert label:hover { border-color: var(--section-color, var(--accent)); color: var(--section-color, var(--accent)); }
+  .likert input[type="radio"]:checked + label {
+    background: var(--section-color, var(--accent));
+    border-color: var(--section-color, var(--accent));
+    color: #fff;
+    transform: scale(1.08);
+  }
+  .likert-labels {
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--ink3); margin-top: 5px;
+    letter-spacing: 0.04em;
+  }
+
+  /* SUBMIT */
+  .submit-area {
+    margin: 36px 32px 40px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  }
+  .submit-btn {
+    background: var(--ink);
+    color: var(--bg);
+    border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    padding: 14px 36px;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .submit-btn:hover { background: #2E2A26; transform: translateY(-1px); }
+  .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .submit-hint { font-size: 12px; color: var(--ink3); }
+  #missing-msg { font-size: 12px; color: var(--accent); }
+
+  /* RESULTS */
+  #results {
+    display: none;
+    animation: fadeUp 0.5s ease;
+  }
+  .results-header {
+    background: var(--ink);
+    padding: 40px;
+    color: var(--bg);
+  }
+  .results-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px; font-weight: 400; margin-bottom: 6px;
+  }
+  .results-header p { color: rgba(245,242,236,0.55); font-size: 13px; }
+
+  .results-body { padding: 32px; }
+
+  /* DOMINANT TYPE CARD */
+  .dominant-card {
+    border-radius: 4px; padding: 28px 28px 24px;
+    margin-bottom: 28px; position: relative; overflow: hidden;
+  }
+  .dominant-card::before {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 160px; height: 160px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .dominant-label {
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    opacity: 0.65; margin-bottom: 6px;
+  }
+  .dominant-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px; font-weight: 400; margin-bottom: 12px;
+    line-height: 1.1;
+  }
+  .dominant-desc { font-size: 13px; opacity: 0.85; line-height: 1.65; max-width: 480px; }
+  .dominant-score {
+    position: absolute; right: 28px; top: 28px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 52px; opacity: 0.2; line-height: 1;
+  }
+
+  /* CHART */
+  .chart-section {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+    padding: 24px; margin-bottom: 24px;
+  }
+  .chart-title {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--ink3); margin-bottom: 20px;
+  }
+  .chart-wrap { position: relative; max-width: 340px; margin: 0 auto; }
+
+  /* BARS */
+  .bars-section {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+    padding: 24px; margin-bottom: 24px;
+  }
+  .bar-row { margin-bottom: 16px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .bar-name { font-size: 13px; font-weight: 500; }
+  .bar-score { font-size: 12px; color: var(--ink3); }
+  .bar-track { height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden; }
+  .bar-fill {
+    height: 100%; border-radius: 3px; width: 0;
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  .bar-desc { font-size: 11px; color: var(--ink3); margin-top: 4px; }
+
+  /* DESCRIPTIONS */
+  .type-cards {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;
+  }
+  @media (max-width: 600px) { .type-cards { grid-template-columns: 1fr; } }
+  .type-card {
+    border-radius: 4px; padding: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .type-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .type-card-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .type-card-name { font-size: 13px; font-weight: 500; }
+  .type-card-pts { font-size: 11px; color: var(--ink3); margin-left: auto; }
+  .type-card-text { font-size: 12px; color: var(--ink2); line-height: 1.55; }
+
+  /* RESTART */
+  .restart-btn {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--ink2); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; padding: 10px 24px; border-radius: 2px;
+    cursor: pointer; transition: all 0.2s; margin-top: 8px;
+  }
+  .restart-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  .footer-note {
+    font-size: 11px; color: var(--ink3); text-align: center;
+    padding: 20px 32px 32px; border-top: 1px solid var(--border);
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div id="quiz-section">
+  <div class="header">
+    <div class="header-badge">Psicología Social · French &amp; Raven, 1959</div>
+    <h1>¿Qué tipos de <em>poder</em> predominan en ti?</h1>
+    <p>Responde con sinceridad. No hay respuestas correctas ni incorrectas — este cuestionario evalúa tendencias personales en situaciones sociales.</p>
+    <div class="header-meta">
+      <span>Sergio Hidalgo &nbsp;·&nbsp; Alba Meana &nbsp;·&nbsp; Alexander Hoya &nbsp;·&nbsp; Lucca Martínez-Bernal &nbsp;·&nbsp; Marta Lerchundi</span>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>PROGRESO</span>
+      <span id="prog-txt">0 / 25</span>
+    </div>
+    <div class="progress-bar-outer"><div class="progress-bar-inner" id="prog-bar"></div></div>
+  </div>
+
+  <div class="instructions">
+    <div class="instructions-icon">ℹ</div>
+    <p><strong>Escala de respuesta:</strong> valora cada afirmación del <strong>1</strong> (totalmente en desacuerdo) al <strong>5</strong> (totalmente de acuerdo) según cómo actúas o te percibes habitualmente en tus relaciones con otras personas.</p>
+  </div>
+  <div class="scale-legend">
+    <div class="scale-pill"><span class="scale-num">1</span> Totalmente en desacuerdo</div>
+    <div class="scale-pill"><span class="scale-num">2</span> En desacuerdo</div>
+    <div class="scale-pill"><span class="scale-num">3</span> Neutral</div>
+    <div class="scale-pill"><span class="scale-num">4</span> De acuerdo</div>
+    <div class="scale-pill"><span class="scale-num">5</span> Totalmente de acuerdo</div>
+  </div>
+
+  <form id="quiz-form">
+
+    <!-- PODER COERCITIVO -->
+    <div class="section" style="animation-delay:0.05s">
+      <div class="section-header">
+        <span class="section-dot" style="background:var(--coercitivo)"></span>
+        <span class="section-title">Poder Coercitivo</span>
+        <span class="section-desc">Influencia a través de la amenaza o el castigo</span>
+      </div>
+      <div id="sec-coercitivo"></div>
+    </div>
+
+    <!-- PODER DE RECOMPENSA -->
+    <div class="section" style="animation-delay:0.1s">
+      <div class="section-header">
+        <span class="section-dot" style="background:var(--recompensa)"></span>
+        <span class="section-title">Poder de Recompensa</span>
+        <span class="section-desc">Influencia a través de incentivos positivos</span>
+      </div>
+      <div id="sec-recompensa"></div>
+    </div>
+
+    <!-- PODER LEGÍTIMO -->
+    <div class="section" style="animation-delay:0.15s">
+      <div class="section-header">
+        <span class="section-dot" style="background:var(--legitimo)"></span>
+        <span class="section-title">Poder Legítimo</span>
+        <span class="section-desc">Influencia derivada de un rol o autoridad formal</span>
+      </div>
+      <div id="sec-legitimo"></div>
+    </div>
+
+    <!-- PODER EXPERTO -->
+    <div class="section" style="animation-delay:0.2s">
+      <div class="section-header">
+        <span class="section-dot" style="background:var(--experto)"></span>
+        <span class="section-title">Poder Experto</span>
+        <span class="section-desc">Influencia basada en conocimiento o habilidad</span>
+      </div>
+      <div id="sec-experto"></div>
+    </div>
+
+    <!-- PODER REFERENTE -->
+    <div class="section" style="animation-delay:0.25s">
+      <div class="section-header">
+        <span class="section-dot" style="background:var(--referente)"></span>
+        <span class="section-title">Poder Referente</span>
+        <span class="section-desc">Influencia basada en identificación y admiración</span>
+      </div>
+      <div id="sec-referente"></div>
+    </div>
+
+    <div class="submit-area">
+      <label style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:6px;display:block;">Correo electrónico</label>
+      <input type="email" id="correo-input" placeholder="tucorreo@ejemplo.com" style="width:100%;max-width:360px;padding:11px 14px;border:1px solid var(--border);border-radius:2px;background:var(--surface);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px;margin-bottom:14px;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--ink)'" onblur="this.style.borderColor='var(--border)'">
+      <button type="button" class="submit-btn" id="submit-btn" onclick="submitQuiz()">Ver mis resultados →</button>
+      <div id="missing-msg"></div>
+      <p class="submit-hint">Debes responder todas las preguntas y añadir tu correo para continuar.</p>
+    </div>
+  </form>
+</div>
+
+<!-- RESULTADOS -->
+<div id="results">
+  <div class="results-header">
+    <h2>Tu perfil de poder</h2>
+    <p>Basado en la teoría de French &amp; Raven (1959) · Psicología Social</p>
+  </div>
+  <div class="results-body">
+    <div class="dominant-card" id="dominant-card">
+      <div class="dominant-label">Tipo de poder dominante</div>
+      <div class="dominant-name" id="dominant-name">—</div>
+      <div class="dominant-desc" id="dominant-desc">—</div>
+      <div class="dominant-score" id="dominant-score">—</div>
+    </div>
+
+    <div class="chart-section">
+      <div class="chart-title">Perfil de puntuaciones</div>
+      <div class="chart-wrap">
+        <canvas id="radar-chart" width="320" height="320"></canvas>
+      </div>
+    </div>
+
+    <div class="bars-section">
+      <div class="chart-title">Desglose por dimensión</div>
+      <div id="bars-container"></div>
+    </div>
+
+    <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink3);margin-bottom:14px;">Descripción de cada tipo</div>
+    <div class="type-cards" id="type-cards"></div>
+
+    <button class="restart-btn" onclick="restartQuiz()">← Volver a empezar</button>
+  </div>
+  <div class="footer-note">
+    Cuestionario adaptado de la teoría de las bases del poder social de French &amp; Raven (1959).<br>
+    Uso exclusivamente académico — Psicología Social.<br><br>
+    <strong style="color:var(--ink2)">Sergio Hidalgo &nbsp;·&nbsp; Alba Meana &nbsp;·&nbsp; Alexander Hoya &nbsp;·&nbsp; Lucca Martínez-Bernal &nbsp;·&nbsp; Marta Lerchundi</strong>
+  </div>
+</div>
+
+<script>
+const ITEMS = {
+  coercitivo: {
+    color: '#C4470A',
+    label: 'Poder Coercitivo',
+    short: 'Coercitivo',
+    desc: 'Tiendes a influir en los demás haciendo uso de consecuencias negativas, límites o presión. Las personas te siguen para evitar resultados desfavorables. Este poder es efectivo a corto plazo, pero puede generar resentimiento si se abusa de él.',
+    fullDesc: 'Capacidad para infligir o amenazar con consecuencias negativas. La obediencia se basa en el miedo o la evitación del castigo.',
+    items: [
+      'Cuando alguien no cumple lo acordado, suelo advertirle de las consecuencias que tendrá.',
+      'Me resulta fácil hacer que otros sigan mis instrucciones cuando dejo claro lo que ocurrirá si no lo hacen.',
+      'Creo que establecer límites claros, incluso con consecuencias, es necesario para mantener el orden en un grupo.',
+      'En situaciones de conflicto, no me importa recordar a los demás lo que pueden perder si no cooperan.',
+      'Considero que a veces es necesario aplicar consecuencias negativas para que las personas respondan correctamente.'
+    ]
+  },
+  recompensa: {
+    color: '#2E7D5E',
+    label: 'Poder de Recompensa',
+    short: 'Recompensa',
+    desc: 'Tu influencia se basa en tu capacidad para ofrecer incentivos, reconocimiento o beneficios. Las personas cooperan contigo porque esperan obtener algo positivo. Es uno de los tipos de poder más motivadores y genera vínculos de reciprocidad.',
+    fullDesc: 'Capacidad para otorgar recompensas valoradas: elogios, recursos, oportunidades. Genera motivación y disposición a cooperar.',
+    items: [
+      'Suelo reconocer y elogiar públicamente el buen trabajo de las personas que me rodean.',
+      'Cuando quiero que alguien haga algo, pienso en qué beneficio o reconocimiento puedo ofrecerle a cambio.',
+      'Me gusta incentivar a las personas con recompensas concretas cuando alcanzan sus objetivos.',
+      'Creo que motivar con beneficios positivos es más efectivo que presionar con amenazas.',
+      'Tengo capacidad para facilitar oportunidades o recursos a quienes trabajan bien conmigo.'
+    ]
+  },
+  legitimo: {
+    color: '#2B5B9C',
+    label: 'Poder Legítimo',
+    short: 'Legítimo',
+    desc: 'Tu influencia se fundamenta en la posición o rol que ocupas. Otros te siguen porque reconocen tu autoridad como parte de una estructura social o institucional. Este tipo de poder requiere que los demás acepten y respeten la jerarquía establecida.',
+    fullDesc: 'Poder derivado de la posición jerárquica o el cargo. La influencia está socialmente sancionada y reconocida.',
+    items: [
+      'Las personas acuden a mí para tomar decisiones porque reconocen que mi posición me da autoridad para hacerlo.',
+      'Siento que tengo el derecho y la responsabilidad de dirigir a otros en función del rol que desempeño.',
+      'Cuando doy una instrucción, espero que se siga porque mi posición así lo justifica.',
+      'Me resulta natural asumir un papel de liderazgo formal en grupos y organizaciones.',
+      'Creo que las normas y jerarquías son importantes y las respeto aunque no siempre esté de acuerdo.'
+    ]
+  },
+  experto: {
+    color: '#8B4FC4',
+    label: 'Poder Experto',
+    short: 'Experto',
+    desc: 'Influyes porque los demás valoran tus conocimientos, habilidades o experiencia. Eres la persona a quien acuden cuando necesitan orientación técnica o especializada. Este poder se construye con el tiempo y genera confianza duradera.',
+    fullDesc: 'Influencia basada en conocimientos, habilidades o experiencia percibidos como superiores o especializados.',
+    items: [
+      'Las personas suelen pedirme consejo o ayuda porque confían en mi conocimiento sobre el tema.',
+      'Me esfuerzo por mantenerme actualizado en mi campo para poder aportar perspectivas valiosas.',
+      'Cuando expongo mis argumentos con fundamento, generalmente logro convencer a los demás.',
+      'Siento que mi experiencia o conocimiento me da credibilidad para influir en las decisiones del grupo.',
+      'Otros me consideran una referencia cuando se trata de temas en los que tengo formación o práctica.'
+    ]
+  },
+  referente: {
+    color: '#B8860B',
+    label: 'Poder Referente',
+    short: 'Referente',
+    desc: 'Tu influencia nace de la admiración, la identificación y el vínculo personal que generas en los demás. La gente quiere parecerse a ti o ser parte de tu grupo. Es el tipo de poder más personal y el que genera lealtades más profundas.',
+    fullDesc: 'Poder basado en la identificación, la admiración y el deseo de pertenecer al grupo. El seguidor actúa para parecerse al líder.',
+    items: [
+      'Las personas suelen querer estar cerca de mí o formar parte de mis proyectos porque se sienten identificadas conmigo.',
+      'Me han dicho que tengo carisma o que inspiro a otros con mi forma de ser o de actuar.',
+      'Cuando comparto mis valores o mi visión, suelo generar entusiasmo en los demás.',
+      'Creo que las personas me siguen no por lo que tengo que ofrecer, sino por quién soy.',
+      'Me importa que las personas que me rodean se sientan parte de algo común y valioso.'
+    ]
+  }
+};
+
+const TYPES = ['coercitivo','recompensa','legitimo','experto','referente'];
+
+// Render questions
+let qGlobal = 0;
+TYPES.forEach(type => {
+  const container = document.getElementById('sec-'+type);
+  const color = ITEMS[type].color;
+  ITEMS[type].items.forEach((text, i) => {
+    qGlobal++;
+    const qn = qGlobal;
+    const div = document.createElement('div');
+    div.className = 'question-card';
+    div.id = 'qcard-'+qn;
+    div.style.setProperty('--section-color', color);
+    div.innerHTML = `
+      <div class="q-text"><span class="q-num">${qn}.</span>${text}</div>
+      <div class="likert" id="likert-${qn}">
+        ${[1,2,3,4,5].map(v=>`
+          <span>
+            <input type="radio" name="q${qn}" id="q${qn}v${v}" value="${v}" onchange="onAnswer(${qn})">
+            <label for="q${qn}v${v}">${v}</label>
+          </span>`).join('')}
+      </div>
+      <div class="likert-labels"><span>Totalmente en desacuerdo</span><span>Totalmente de acuerdo</span></div>
+    `;
+    container.appendChild(div);
+  });
+});
+
+let answered = 0;
+function onAnswer(qn) {
+  const card = document.getElementById('qcard-'+qn);
+  if (!card.classList.contains('answered')) {
+    card.classList.add('answered');
+    answered++;
+  }
+  document.getElementById('prog-bar').style.width = (answered/25*100)+'%';
+  document.getElementById('prog-txt').textContent = answered+' / 25';
+}
+
+function getScores() {
+  const scores = {};
+  let q = 0;
+  TYPES.forEach(type => {
+    let sum = 0;
+    for (let i = 0; i < 5; i++) {
+      q++;
+      const sel = document.querySelector(`input[name="q${q}"]:checked`);
+      sum += sel ? parseInt(sel.value) : 0;
+    }
+    scores[type] = sum;
+  });
+  return scores;
+}
+
+function getMissing() {
+  const missing = [];
+  for (let i = 1; i <= 25; i++) {
+    if (!document.querySelector(`input[name="q${i}"]:checked`)) missing.push(i);
+  }
+  return missing;
+}
+
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzqwVRAHQUYlq5u9nYxxKKYl8iqL48UT63-ALaSJltcMfR8Fj29CxptJ7ZjAKodjFsd/exec';
+
+function submitQuiz() {
+  const missing = getMissing();
+  const correo = document.getElementById('correo-input').value.trim();
+  const msgEl = document.getElementById('missing-msg');
+
+  if (missing.length > 0) {
+    msgEl.textContent = `Faltan ${missing.length} pregunta(s) por responder.`;
+    document.getElementById('qcard-'+missing[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  if (!correo || !correo.includes('@')) {
+    msgEl.textContent = 'Por favor introduce un correo válido.';
+    document.getElementById('correo-input').focus();
+    return;
+  }
+  msgEl.textContent = '';
+
+  const scores = getScores();
+  let maxType = TYPES[0], maxVal = 0;
+  TYPES.forEach(t => { if (scores[t] > maxVal) { maxVal = scores[t]; maxType = t; } });
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+
+  fetch(SHEETS_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      correo,
+      coercitivo: scores.coercitivo,
+      recompensa: scores.recompensa,
+      legitimo: scores.legitimo,
+      experto: scores.experto,
+      referente: scores.referente,
+      dominante: ITEMS[maxType].label
+    })
+  }).catch(() => {}).finally(() => {
+    showResults(scores);
+  });
+}
+
+function showResults(scores) {
+  document.getElementById('quiz-section').style.display = 'none';
+  const resultsDiv = document.getElementById('results');
+  resultsDiv.style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Find dominant
+  let maxType = TYPES[0], maxVal = 0;
+  TYPES.forEach(t => { if (scores[t] > maxVal) { maxVal = scores[t]; maxType = t; } });
+
+  const dom = ITEMS[maxType];
+  const card = document.getElementById('dominant-card');
+  card.style.background = dom.color;
+  card.style.color = '#fff';
+  document.getElementById('dominant-name').textContent = dom.label;
+  document.getElementById('dominant-desc').textContent = dom.desc;
+  document.getElementById('dominant-score').textContent = maxVal;
+
+  // Radar chart
+  const ctx = document.getElementById('radar-chart').getContext('2d');
+  new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: TYPES.map(t => ITEMS[t].short),
+      datasets: [{
+        label: 'Puntuación',
+        data: TYPES.map(t => scores[t]),
+        backgroundColor: 'rgba(196,71,10,0.12)',
+        borderColor: '#C4470A',
+        borderWidth: 2,
+        pointBackgroundColor: TYPES.map(t => ITEMS[t].color),
+        pointBorderColor: '#fff',
+        pointRadius: 5,
+        pointBorderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        r: {
+          min: 0, max: 25,
+          ticks: { stepSize: 5, font: { size: 10, family: 'DM Sans' }, color: '#9C958D', backdropColor: 'transparent' },
+          grid: { color: 'rgba(26,23,20,0.08)' },
+          angleLines: { color: 'rgba(26,23,20,0.08)' },
+          pointLabels: { font: { size: 12, family: 'DM Sans', weight: '500' }, color: '#1A1714' }
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Bars
+  const barsContainer = document.getElementById('bars-container');
+  const sorted = [...TYPES].sort((a,b) => scores[b]-scores[a]);
+  sorted.forEach(t => {
+    const pct = (scores[t]/25*100).toFixed(0);
+    const div = document.createElement('div');
+    div.className = 'bar-row';
+    div.innerHTML = `
+      <div class="bar-meta">
+        <span class="bar-name" style="color:${ITEMS[t].color}">${ITEMS[t].label}</span>
+        <span class="bar-score">${scores[t]} / 25 pts</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="background:${ITEMS[t].color}" data-pct="${pct}"></div></div>
+    `;
+    barsContainer.appendChild(div);
+  });
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 100);
+
+  // Type cards
+  const typeCards = document.getElementById('type-cards');
+  TYPES.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'type-card';
+    div.innerHTML = `
+      <div class="type-card-header">
+        <span class="type-card-dot" style="background:${ITEMS[t].color}"></span>
+        <span class="type-card-name">${ITEMS[t].label}</span>
+        <span class="type-card-pts">${scores[t]} pts</span>
+      </div>
+      <div class="type-card-text">${ITEMS[t].fullDesc}</div>
+    `;
+    typeCards.appendChild(div);
+  });
+}
+
+function restartQuiz() {
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz-section').style.display = 'block';
+  document.getElementById('quiz-form').reset();
+  document.querySelectorAll('.question-card').forEach(c => c.classList.remove('answered'));
+  document.getElementById('prog-bar').style.width = '0%';
+  document.getElementById('prog-txt').textContent = '0 / 25';
+  document.getElementById('missing-msg').textContent = '';
+  document.getElementById('bars-container').innerHTML = '';
+  document.getElementById('type-cards').innerHTML = '';
+  answered = 0;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
